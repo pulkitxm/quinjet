@@ -72,7 +72,7 @@ jobs:
           sudo apt-get install --yes musl-tools
       - name: Set up the shared stable toolchain
         run: rustup toolchain install stable --profile minimal --no-self-update --target "${TARGET}"
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960
         with:
           tool: cargo-auditable@0.7.7,rust-audit-info@0.5.4
           fallback: cargo-install
