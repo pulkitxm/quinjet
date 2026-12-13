@@ -11,7 +11,7 @@ indent_size = 4
 [*.rs]
 indent_size = unset
 
-[*.{yml,yaml,json,toml,md,ts,js,nix,nuspec}]
+[{*.{yml,yaml,json,toml,md,ts,js,nix,nuspec},flake.lock}]
 indent_size = 2
 
 [*.{html,svg}]

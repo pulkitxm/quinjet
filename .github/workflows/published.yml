@@ -1,0 +1,136 @@
+name: Published
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: apt, dnf, zypper, and apk from quinjet.pulkit.page
+        run: sh scripts/test_linux_repositories.sh https://quinjet.pulkit.page
+      - name: Docker Hub and GHCR
+        run: |
+          set -euo pipefail
+          for image in pulkitxm/quinjet ghcr.io/pulkitxm/quinjet; do
+            docker run --rm "${image}" --version
+          done
+      - name: Shell installer
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://quinjet.pulkit.page/install.sh \
+            | sh -s -- --bin-dir "${RUNNER_TEMP}/script"
+          "${RUNNER_TEMP}/script/quinjet" --version
+      - name: npm
+        run: |
+          set -euo pipefail
+          npm install --global --prefix "${RUNNER_TEMP}/npm" quinjet-cli
+          "${RUNNER_TEMP}/npm/bin/quinjet" --version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+      - name: PyPI
+        run: |
+          set -euo pipefail
+          uvx quinjet --version
+          pipx install quinjet
+          "${HOME}/.local/bin/quinjet" --version
+      - name: Snap
+        run: |
+          set -euo pipefail
+          sudo snap install quinjet --classic
+          /snap/bin/quinjet --version
+      - name: cargo-binstall
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+          cargo binstall --no-confirm --disable-strategies compile --root "${RUNNER_TEMP}/binstall" quinjet
+          "${RUNNER_TEMP}/binstall/bin/quinjet" --version
+      - name: mise
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://mise.run | MISE_INSTALL_PATH="${RUNNER_TEMP}/mise" sh
+          "${RUNNER_TEMP}/mise" exec github:pulkitxm/quinjet -- quinjet --version
+
+  nix:
+    name: Nix
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: nix profile install
+        run: |
+          set -euo pipefail
+          nix profile install github:pulkitxm/quinjet
+          quinjet --version
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Homebrew
+        run: |
+          set -euo pipefail
+          brew install pulkitxm/tap/quinjet
+          quinjet --version
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - name: PowerShell installer
+        shell: pwsh
+        run: |
+          $env:QUINJET_INSTALL_DIR = "$env:RUNNER_TEMP\quinjet-ps"
+          Invoke-RestMethod https://quinjet.pulkit.page/install.ps1 | Invoke-Expression
+          & "$env:QUINJET_INSTALL_DIR\quinjet.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1
+          ./install-scoop.ps1 -RunAsAdmin
+          $env:Path = "$HOME\scoop\shims;$env:Path"
+          scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket
+          scoop install quinjet
+          quinjet --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  chocolatey:
+    name: Chocolatey
+    runs-on: windows-latest
+    steps:
+      - name: choco install
+        shell: pwsh
+        run: |
+          choco install quinjet --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:ChocolateyInstall\bin\quinjet.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  winget:
+    name: Winget
+    runs-on: windows-latest
+    steps:
+      - name: winget install
+        shell: pwsh
+        run: |
+          winget install --id Pulkitxm.Quinjet --exact --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:LOCALAPPDATA\Microsoft\WinGet\Links\quinjet.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }

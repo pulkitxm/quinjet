@@ -10,6 +10,7 @@ rules:
   adhoc-packages:
     ignore:
       - nightly.yml
+      - published.yml
   dangerous-triggers:
     ignore:
       - labeler.yml
