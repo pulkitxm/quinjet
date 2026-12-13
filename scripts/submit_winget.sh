@@ -69,7 +69,7 @@ if [[ -n "${existing}" ]]; then
     branch=$(jq -r '.[0].headRefName' <<<"${submission}")
     previous_version=$(gh api "repos/${upstream}/pulls/${existing}/files" \
         --jq '[.[] | select(.status != "removed" and (.filename | endswith("/Pulkitxm.Quinjet.installer.yaml"))) | .filename | split("/") | .[-2]] | unique | if length == 1 then .[0] else error("expected one pending package version") end')
-    if [[ "${previous_version}" = "${version}" ]]; then
+    if [[ "${previous_version}" == "${version}" ]]; then
         printf 'WinGet submission already open: https://github.com/%s/pull/%s\n' "${upstream}" "${existing}"
         exit 0
     fi
@@ -88,7 +88,7 @@ else
     if [[ "${mode}" != --dry-run ]]; then
         gh api --method POST "repos/${fork}/merge-upstream" -f branch=master --jq .message
     fi
-    if [[ "${mode}" = --dry-run ]]; then
+    if [[ "${mode}" == --dry-run ]]; then
         pukbot ref create "refs/heads/${branch}" --repo "${fork}" --sha "${sha}" --dry-run --json
     else
         pukbot ref create "refs/heads/${branch}" --repo "${fork}" --sha "${sha}" --json
@@ -108,7 +108,7 @@ cp "${work}/manifests/"*.yaml "${manifest_path}/"
 git add "${manifest_path}"
 if ! git diff --cached --quiet; then
     arguments=(commit create --repo "${fork}" --branch "${branch}" --message "chore: submit Quinjet ${version} to WinGet" --json)
-    if [[ "${mode}" = --dry-run ]]; then arguments+=(--dry-run); fi
+    if [[ "${mode}" == --dry-run ]]; then arguments+=(--dry-run); fi
     pukbot "${arguments[@]}"
 fi
 if [[ -n "${existing}" ]]; then
@@ -118,5 +118,5 @@ else
 fi
 arguments+=(--title "Update: Pulkitxm.Quinjet to ${version}"
     --body "Updates Quinjet to ${version} using its released manifests and checksum-verified Windows archive." --json)
-if [[ "${mode}" = --dry-run ]]; then arguments+=(--dry-run); fi
+if [[ "${mode}" == --dry-run ]]; then arguments+=(--dry-run); fi
 pukbot "${arguments[@]}"

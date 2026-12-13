@@ -23,7 +23,8 @@ test "${completer##*/}" = complete.sh
 repository=$(mktemp -d)
 git -C "${repository}" init --quiet
 printf 'hello\n' >"${repository}/README.md"
-/snap/bin/quinjet -C "${repository}" status | grep -F README.md
+status=$(/snap/bin/quinjet -C "${repository}" status)
+printf '%s\n' "${status}" | grep -F README.md
 
 status=0
 output=$(/snap/bin/quinjet update 2>&1) || status=$?

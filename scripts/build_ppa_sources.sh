@@ -24,7 +24,9 @@ trap 'rm -rf "${work}"' EXIT
 source_dir="${work}/quinjet-${version}"
 orig="quinjet_${version}.orig.tar.xz"
 
-git -C "${root}" archive --format=tar --prefix="quinjet-${version}/" HEAD | tar -x -C "${work}"
+git -C "${root}" archive --format=tar --prefix="quinjet-${version}/" --output="${work}/source.tar" HEAD
+tar -x -C "${work}" -f "${work}/source.tar"
+rm "${work}/source.tar"
 (cd "${root}" && cargo vendor-filterer \
     --platform=x86_64-unknown-linux-gnu \
     --platform=aarch64-unknown-linux-gnu \
@@ -40,7 +42,9 @@ for checksum in Path(sys.argv[1]).glob("*/.cargo-checksum.json"):
     checksum.write_text(json.dumps(data))
 PYTHON
 tar -C "${work}" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
-    -cf - "quinjet-${version}" | xz -9 -T1 >"${work}/${orig}"
+    -cf "${work}/orig.tar" "quinjet-${version}"
+xz -9 -T1 -c "${work}/orig.tar" >"${work}/${orig}"
+rm "${work}/orig.tar"
 
 if [ "$#" -eq 0 ]; then
     python3 "${root}/scripts/ppa_source.py" --list-series >"${work}/series"

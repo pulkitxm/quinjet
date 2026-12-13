@@ -21,7 +21,7 @@ publish() {
         return
     fi
     local arguments=(publish --access public)
-    if [[ "${mode}" = --dry-run ]]; then
+    if [[ "${mode}" == --dry-run ]]; then
         arguments+=(--dry-run)
     else
         arguments+=(--provenance)

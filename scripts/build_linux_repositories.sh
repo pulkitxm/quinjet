@@ -31,7 +31,8 @@ fi
 
 runner="${release_dir}/quinjet-linux-x86_64"
 chmod 0755 "${runner}" "${release_dir}/quinjet-linux-aarch64"
-version=$("${runner}" --version | cut -d ' ' -f 2)
+reported=$("${runner}" --version)
+version=${reported#* }
 stage=$(mktemp -d)
 trap 'rm -rf "${stage}"' EXIT
 
