@@ -19,6 +19,7 @@ pub(super) enum ManagerKind {
     Chocolatey,
     Container,
     Homebrew,
+    Mise,
     Nix,
     Npm,
     Pip,
@@ -71,6 +72,12 @@ const HOMEBREW: Manager = Manager {
     name: "Homebrew",
     upgrade: "brew upgrade quinjet",
     owns_integrations: true,
+};
+const MISE: Manager = Manager {
+    kind: ManagerKind::Mise,
+    name: "mise",
+    upgrade: "mise upgrade github:pulkitxm/quinjet",
+    owns_integrations: false,
 };
 const NIX: Manager = Manager {
     kind: ManagerKind::Nix,
@@ -190,6 +197,10 @@ fn path_manager(path: &Path) -> Option<Manager> {
         (
             found(&["node_modules"], |name| name.starts_with("quinjet-cli-")),
             NPM,
+        ),
+        (
+            found(&["installs"], |name| name == "github-pulkitxm-quinjet"),
+            MISE,
         ),
         (found(&["pipx", "venvs"], quinjet), PIPX),
         (names.contains(&"uv") && found(&["tools"], quinjet), UV_TOOL),
@@ -354,7 +365,7 @@ mod tests {
     }
 
     #[test]
-    fn python_tool_environments_are_managed() {
+    fn tool_environments_are_managed() {
         for (path, manager) in [
             (
                 "/home/pat/.local/share/pipx/venvs/quinjet/bin/quinjet",
@@ -370,6 +381,10 @@ mod tests {
                 UV_TOOL,
             ),
             ("/home/pat/.cache/uv/archive-v0/K4fZ1a/bin/quinjet", UVX),
+            (
+                "/home/pat/.local/share/mise/installs/github-pulkitxm-quinjet/0.0.98/quinjet",
+                MISE,
+            ),
         ] {
             assert_eq!(path_manager(Path::new(path)), Some(manager), "{path}");
         }
@@ -423,7 +438,9 @@ mod tests {
         for manager in [APK, APT, CONTAINER, DNF, HOMEBREW, NIX, SNAP, ZYPPER] {
             assert!(manager.owns_integrations, "{}", manager.name);
         }
-        for manager in [AUR, CHOCOLATEY, NPM, PIP, PIPX, SCOOP, UV_TOOL, UVX, WINGET] {
+        for manager in [
+            AUR, CHOCOLATEY, MISE, NPM, PIP, PIPX, SCOOP, UV_TOOL, UVX, WINGET,
+        ] {
             assert!(!manager.owns_integrations, "{}", manager.name);
         }
     }
