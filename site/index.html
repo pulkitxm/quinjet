@@ -398,7 +398,7 @@
       </div>
       <a class="ghost" href="https://github.com/pulkitxm/quinjet">Star on GitHub</a>
     </div>
-    <p class="fineprint">Also on apt, Winget, cargo and a one-line script. <a href="#install">All install options ↓</a></p>
+    <p class="fineprint">Also on Winget, Chocolatey, Scoop, Snap, apt, dnf, npm, PyPI, Nix, Docker and more. <a href="#install">All install options ↓</a></p>
 
     <figure>
       <div class="shot">
@@ -502,8 +502,43 @@
         <pre><span class="dollar">&gt; </span>winget install --id Pulkitxm.Quinjet --exact</pre>
       </div>
       <div class="install">
+        <h3>Chocolatey</h3>
+        <pre><span class="dollar">&gt; </span>choco install quinjet</pre>
+      </div>
+      <div class="install">
+        <h3>Scoop</h3>
+        <pre><span class="dollar">&gt; </span>scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket
+<span class="dollar">&gt; </span>scoop install quinjet</pre>
+      </div>
+      <div class="install">
+        <h3>Snap</h3>
+        <pre><span class="dollar">$ </span>sudo snap install quinjet --classic</pre>
+      </div>
+      <div class="install">
+        <h3>npm</h3>
+        <pre><span class="dollar">$ </span>npm i -g quinjet-cli</pre>
+      </div>
+      <div class="install">
+        <h3>PyPI</h3>
+        <pre><span class="dollar">$ </span>uvx quinjet</pre>
+      </div>
+      <div class="install">
         <h3>Cargo</h3>
-        <pre><span class="dollar">$ </span>cargo install quinjet</pre>
+        <pre><span class="dollar">$ </span>cargo binstall quinjet</pre>
+      </div>
+      <div class="install">
+        <h3>Nix</h3>
+        <pre><span class="dollar">$ </span>nix profile install github:pulkitxm/quinjet</pre>
+      </div>
+      <div class="install">
+        <h3>Docker</h3>
+        <pre><span class="dollar">$ </span>docker run --rm -it -v "$PWD:/repo" pulkitxm/quinjet</pre>
+      </div>
+      <div class="install">
+        <h3>dnf (Fedora / RHEL)</h3>
+        <pre><span class="dollar">$ </span>sudo curl -fsSLo /etc/yum.repos.d/quinjet.repo \
+    https://quinjet.pulkit.page/rpm/quinjet.repo
+<span class="dollar">$ </span>sudo dnf install quinjet</pre>
       </div>
       <div class="install">
         <h3>apt (Debian / Ubuntu)</h3>

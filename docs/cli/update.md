@@ -20,14 +20,34 @@ Options:
 
 Package-manager installations stay under their manager. A resolved executable
 inside a Homebrew Cellar makes `quinjet update` run `brew upgrade quinjet` and
-print a warning that the same command can be run directly. An apt-owned
-`/usr/bin/quinjet` or a Winget package directory still prints the matching
-upgrade command and exits 4 without a network request. Replacing those files
-directly would leave the manager's records describing a version that is no
-longer installed. `update --check` is unaffected and still reports whether a
-newer release exists. See the
-[Homebrew](../guides/homebrew.md), [apt](../guides/apt.md), and
-[Winget](../guides/winget.md) guides.
+print a warning that the same command can be run directly. Every other manager
+gets the matching upgrade command printed and exit code 4 without a network
+request:
+
+| Installation | Recognized by | Printed command |
+| --- | --- | --- |
+| apt or the PPA | `dpkg-query` owns `/usr/bin/quinjet` | `sudo apt update && sudo apt install --only-upgrade quinjet` |
+| dnf | `rpm` owns `/usr/bin/quinjet` | `sudo dnf upgrade quinjet` |
+| zypper | `rpm` owns `/usr/bin/quinjet` and zypper is installed | `sudo zypper update quinjet` |
+| apk | `apk` owns `/usr/bin/quinjet` | `apk upgrade quinjet` |
+| AUR | `pacman` says `quinjet-bin` owns `/usr/bin/quinjet` | `yay -Syu quinjet-bin` |
+| Snap | `/snap/quinjet/` or `/var/lib/snapd/snap/quinjet/` | `sudo snap refresh quinjet` |
+| Nix | `/nix/store/` | `nix profile upgrade quinjet` |
+| mise | `installs/github-pulkitxm-quinjet/` | `mise upgrade github:pulkitxm/quinjet` |
+| Winget | `Microsoft\WinGet\Packages\Pulkitxm.Quinjet_*` | `winget upgrade Pulkitxm.Quinjet` |
+| Chocolatey | `chocolatey\lib\quinjet\` | `choco upgrade quinjet` |
+| Scoop | `scoop\apps\quinjet\` | `scoop update quinjet` |
+| npm | `node_modules/quinjet-cli-*/` | `npm install --global quinjet-cli@latest` |
+| pipx | `pipx/venvs/quinjet/` | `pipx upgrade quinjet` |
+| uv | `uv/.../tools/quinjet/` | `uv tool upgrade quinjet` |
+| uvx | a `uv` `archive-v*` cache directory | `uvx quinjet@latest` |
+| pip | a `quinjet-*.dist-info` in the environment's `site-packages` | `pip install --upgrade quinjet` |
+| Container image | `QUINJET_CONTAINER_IMAGE` is set | `docker pull pulkitxm/quinjet` |
+
+Replacing those files directly would leave the manager's records describing a
+version that is no longer installed. `update --check` is unaffected and still
+reports whether a newer release exists. See the
+[installation guide](../guides/installation.md).
 
 Beyond that, `update` does not try to infer whether the binary came from `cargo install`,
 cargo-binstall, `install.sh`, `install.ps1`, or a copied release artifact. Those
