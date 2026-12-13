@@ -85,9 +85,9 @@ if git ls-remote --exit-code origin "refs/heads/${branch}" >/dev/null; then
     git switch --quiet -c "${branch}" FETCH_HEAD
 else
     sha=$(git rev-parse HEAD)
-    arguments=(repository sync-fork --repo "${fork}" --branch master --json)
-    if [[ "${mode}" = --dry-run ]]; then arguments+=(--dry-run); fi
-    pukbot "${arguments[@]}"
+    if [[ "${mode}" != --dry-run ]]; then
+        gh api --method POST "repos/${fork}/merge-upstream" -f branch=master --jq .message
+    fi
     if [[ "${mode}" = --dry-run ]]; then
         pukbot ref create "refs/heads/${branch}" --repo "${fork}" --sha "${sha}" --dry-run --json
     else
