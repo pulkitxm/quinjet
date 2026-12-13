@@ -267,7 +267,8 @@ jobs:
           repository=$(mktemp -d)
           git -C "${repository}" init --quiet
           printf 'hello\n' >"${repository}/README.md"
-          docker run --rm -v "${repository}:/repo" quinjet:test status | grep -F README.md
+          docker run --rm --user "$(id -u):$(id -g)" -v "${repository}:/repo" quinjet:test status \
+            | grep -F README.md
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         if: env.PUBLISH == 'true'
         with:
