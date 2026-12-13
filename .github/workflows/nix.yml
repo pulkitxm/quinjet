@@ -1,0 +1,55 @@
+name: Nix
+
+on:
+  push:
+    branches: [main]
+    paths: ['flake.nix', 'flake.lock', 'Cargo.toml', 'Cargo.lock', '.github/workflows/nix.yml']
+  pull_request:
+    paths: ['flake.nix', 'flake.lock', 'Cargo.toml', 'Cargo.lock', '.github/workflows/nix.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the flake (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: The lock file is current
+        run: |
+          set -euo pipefail
+          nix flake lock
+          if [ -n "$(git status --porcelain flake.lock)" ]; then
+            cat flake.lock
+            exit 1
+          fi
+      - name: Install and run
+        run: |
+          set -euo pipefail
+          nix profile install .
+          quinjet --version
+          q --version
+          package=$(dirname "$(dirname "$(readlink -f "$(command -v quinjet)")")")
+          ls "${package}/share/man/man1/quinjet.1.gz"
+          repository=$(mktemp -d)
+          git -C "${repository}" init --quiet
+          printf 'hello\n' >"${repository}/README.md"
+          quinjet -C "${repository}" status | grep -F README.md
+          status=0
+          output=$(quinjet update 2>&1) || status=$?
+          printf '%s\n' "${output}"
+          test "${status}" -eq 4
+          printf '%s\n' "${output}" | grep -F 'nix profile upgrade quinjet'
