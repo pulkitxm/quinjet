@@ -36,7 +36,7 @@ DIRECTIVES = (
 )
 
 HASH_SUFFIXES = {".nix", ".ps1", ".psd1", ".rb", ".repo", ".sh", ".toml", ".yaml", ".yml"}
-HASH_NAMES = {".editorconfig", ".gitignore", "CODEOWNERS", "Cargo.lock", "Dockerfile", "Makefile"}
+HASH_NAMES = {".editorconfig", ".gitignore", "CODEOWNERS", "Cargo.lock", "Dockerfile", "Makefile", "gitconfig"}
 PLAIN_SUFFIXES = {".asc", ".pub"}
 PLAIN_NAMES = {"CNAME", "LICENSE", "flake.lock"}
 

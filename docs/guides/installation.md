@@ -223,7 +223,9 @@ docker run --rm -it -v "$PWD:/repo" pulkitxm/quinjet
 The image is also published as `ghcr.io/pulkitxm/quinjet` for x86-64 and ARM64.
 It contains Git, trusts the mounted repository, and starts Quinjet in `/repo`,
 so `docker run --rm -v "$PWD:/repo" pulkitxm/quinjet status` works as a
-one-off command too. Upgrade with `docker pull pulkitxm/quinjet`.
+one-off command too. It runs as user 1000; add `--user "$(id -u):$(id -g)"`
+when your user ID differs, so files Quinjet writes stay yours. Upgrade with
+`docker pull pulkitxm/quinjet`.
 
 ## Updating
 

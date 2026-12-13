@@ -32,7 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           curl --proto '=https' --tlsv1.2 -LsSf https://quinjet.pulkit.page/install.sh \
-            | sh -s -- --bin-dir "${RUNNER_TEMP}/script"
+            --output "${RUNNER_TEMP}/install.sh"
+          sh "${RUNNER_TEMP}/install.sh" --bin-dir "${RUNNER_TEMP}/script"
           "${RUNNER_TEMP}/script/quinjet" --version
       - name: npm
         run: |
@@ -57,13 +58,16 @@ jobs:
         run: |
           set -euo pipefail
           curl --proto '=https' --tlsv1.2 -LsSf \
-            https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+            https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh \
+            --output "${RUNNER_TEMP}/binstall.sh"
+          bash "${RUNNER_TEMP}/binstall.sh"
           cargo binstall --no-confirm --disable-strategies compile --root "${RUNNER_TEMP}/binstall" quinjet
           "${RUNNER_TEMP}/binstall/bin/quinjet" --version
       - name: mise
         run: |
           set -euo pipefail
-          curl --proto '=https' --tlsv1.2 -LsSf https://mise.run | MISE_INSTALL_PATH="${RUNNER_TEMP}/mise" sh
+          curl --proto '=https' --tlsv1.2 -LsSf https://mise.run --output "${RUNNER_TEMP}/mise.sh"
+          MISE_INSTALL_PATH="${RUNNER_TEMP}/mise" sh "${RUNNER_TEMP}/mise.sh"
           "${RUNNER_TEMP}/mise" exec github:pulkitxm/quinjet -- quinjet --version
 
   nix:
