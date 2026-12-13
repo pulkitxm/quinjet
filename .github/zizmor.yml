@@ -17,6 +17,7 @@ rules:
     ignore:
       - labeler.yml
       - nightly.yml
+      - packages.yml
       - pages.yml
       - pr.yml
       - release.yml

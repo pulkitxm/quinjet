@@ -7,6 +7,7 @@ ignore = ["ANN", "COM812", "CPY001", "D203", "D213", "ISC001", "S603", "S607", "
 
 [lint.per-file-ignores]
 "scripts/benchmark_install.py" = ["D", "INP001", "PLR2004"]
+"scripts/build_wheels.py" = ["D"]
 "scripts/benchmark_release.py" = ["D", "INP001", "PLC0415", "PLR2004"]
 "scripts/drive.py" = ["D", "PLR2004", "INP001", "PTH111", "PLW1509", "PLW1510"]
 
