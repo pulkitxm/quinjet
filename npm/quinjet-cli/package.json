@@ -1,0 +1,43 @@
+{
+  "name": "quinjet-cli",
+  "version": "0.0.0",
+  "description": "Quinjet, a fast, live, keyboard-first Git source-control interface for the terminal",
+  "keywords": [
+    "git",
+    "tui",
+    "terminal",
+    "source-control",
+    "diff",
+    "cli"
+  ],
+  "homepage": "https://quinjet.pulkit.page",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pulkitxm/quinjet.git"
+  },
+  "bugs": "https://github.com/pulkitxm/quinjet/issues",
+  "license": "MIT",
+  "bin": {
+    "quinjet": "bin/quinjet.js",
+    "q": "bin/q.js"
+  },
+  "files": [
+    "bin",
+    "install.js",
+    "platform.js",
+    "README.md"
+  ],
+  "scripts": {
+    "postinstall": "node install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "quinjet-cli-darwin-arm64": "0.0.0",
+    "quinjet-cli-darwin-x64": "0.0.0",
+    "quinjet-cli-linux-arm64": "0.0.0",
+    "quinjet-cli-linux-x64": "0.0.0",
+    "quinjet-cli-win32-x64": "0.0.0"
+  }
+}

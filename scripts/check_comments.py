@@ -35,10 +35,18 @@ DIRECTIVES = (
     re.compile(r"^It is not intended for manual editing\.$"),
 )
 
-HASH_SUFFIXES = {".ps1", ".psd1", ".rb", ".sh", ".toml", ".yaml", ".yml"}
-HASH_NAMES = {".editorconfig", ".gitignore", "CODEOWNERS", "Cargo.lock", "Makefile"}
-PLAIN_SUFFIXES = {".asc"}
-PLAIN_NAMES = {"CNAME", "LICENSE"}
+HASH_SUFFIXES = {".nix", ".ps1", ".psd1", ".rb", ".repo", ".sh", ".toml", ".yaml", ".yml"}
+HASH_NAMES = {
+    ".editorconfig",
+    ".gitignore",
+    "CODEOWNERS",
+    "Cargo.lock",
+    "Dockerfile",
+    "Makefile",
+    "gitconfig",
+}
+PLAIN_SUFFIXES = {".asc", ".pub"}
+PLAIN_NAMES = {"CNAME", "LICENSE", "flake.lock"}
 
 EMBEDDED_SOURCE = re.compile(r"<(style|script)\b[^>]*>(.*?)</\1\s*>", re.DOTALL | re.IGNORECASE)
 
@@ -367,9 +375,11 @@ SUFFIX_SCANNERS = {
     ".py": python_comments,
     ".json": json_comments,
     ".ts": json_comments,
+    ".js": json_comments,
     ".md": html_comments,
     ".html": markup_comments,
     ".svg": markup_comments,
+    ".nuspec": markup_comments,
 }
 
 

@@ -81,8 +81,12 @@ Account switching: [`quinjet account list`, `account switch`](./account/README.m
 
 | Page | What it covers |
 | --- | --- |
+| [Installation](../guides/installation.md) | Every package manager, the container image, updates, and shell completions |
+| [Using Quinjet](../guides/usage.md) | Views, keyboard shortcuts, pull requests, the cache, and separate GitHub accounts |
+| [Performance and safety](../guides/performance-and-safety.md) | The bounds and isolation rules that keep the interface responsive |
 | [Installing from the Ubuntu PPA](../guides/ppa.md) | Launchpad PPA setup on Ubuntu, upgrades, package contents, and removal |
 | [Installing with apt](../guides/apt.md) | Signed Debian and Ubuntu repository setup, upgrades, package contents, and removal |
+| [Installing with Snap](../guides/snap.md) | Snap Store installation, the `q` alias, updates, and removal |
 | [Installing with Winget](../guides/winget.md) | Windows installation, upgrades, package inspection, and removal |
 | [Installing with Homebrew](../guides/homebrew.md) | Tap installation on macOS and Linux, upgrades, package contents, and removal |
 | [Watching CI from a script](../guides/watching-ci.md) | Blocking on checks, reading the verdict from an exit code, and pulling a failing job's log out with `jq` |

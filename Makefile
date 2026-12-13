@@ -140,8 +140,8 @@ coverage:
 	$(CARGO) llvm-cov --all-features --locked --fail-under-lines $(COVERAGE_MIN)
 
 shell:
-	shellcheck --severity=style --enable=all install.sh tests/install.sh scripts/build_apt_repository.sh scripts/update_homebrew_tap.sh scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh
-	shfmt --diff --indent 4 --case-indent install.sh tests/install.sh scripts/build_apt_repository.sh scripts/update_homebrew_tap.sh scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh
+	shellcheck --severity=style --enable=all install.sh tests/install.sh scripts/build_apt_repository.sh scripts/update_homebrew_tap.sh scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh scripts/build_linux_repositories.sh scripts/test_linux_repositories.sh scripts/publish_npm.sh scripts/stage_snap.sh scripts/test_snap.sh
+	shfmt --diff --indent 4 --case-indent install.sh tests/install.sh scripts/build_apt_repository.sh scripts/update_homebrew_tap.sh scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh scripts/build_linux_repositories.sh scripts/test_linux_repositories.sh scripts/publish_npm.sh scripts/stage_snap.sh scripts/test_snap.sh
 
 actions:
 	actionlint

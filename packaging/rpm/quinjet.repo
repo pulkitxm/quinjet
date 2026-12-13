@@ -1,0 +1,7 @@
+[quinjet]
+name=Quinjet
+baseurl=https://quinjet.pulkit.page/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://quinjet.pulkit.page/rpm/quinjet.asc

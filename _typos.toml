@@ -1,5 +1,5 @@
 [files]
-extend-exclude = ["Cargo.lock", "target/", "extras/", "packaging/apt/*.asc"]
+extend-exclude = ["Cargo.lock", "target/", "extras/", "packaging/apt/*.asc", "packaging/apk/*.pub"]
 
 [default]
 locale = "en-us"

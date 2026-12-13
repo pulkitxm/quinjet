@@ -10,7 +10,12 @@ on:
       - 'site/**'
       - 'assets/quinjet-mark.svg'
       - 'packaging/apt/**'
+      - 'packaging/apk/**'
+      - 'packaging/rpm/**'
+      - 'packaging/nfpm.yaml'
       - 'scripts/build_apt_repository.sh'
+      - 'scripts/build_linux_repositories.sh'
+      - 'scripts/test_linux_repositories.sh'
       - '.github/workflows/pages.yml'
   repository_dispatch:
     types: [apt-release]
@@ -55,22 +60,32 @@ jobs:
           count=$(gh release view --json assets \
             --jq '[.assets[] | select(.name | endswith(".deb"))] | length')
           echo "count=${count}" >>"${GITHUB_OUTPUT}"
-      - name: Download Debian packages
+      - name: Download Linux packages and binaries
         if: steps.packages.outputs.count != '0'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download --pattern '*.deb' --dir "${RUNNER_TEMP}/quinjet-debs"
-      - name: Import apt signing key
+        run: |
+          set -euo pipefail
+          gh release download --pattern '*.deb' --dir "${RUNNER_TEMP}/quinjet-debs"
+          gh release download --pattern 'quinjet-linux-*' --pattern SHA256SUMS \
+            --dir "${RUNNER_TEMP}/quinjet-linux"
+          (cd "${RUNNER_TEMP}/quinjet-linux" && sha256sum --check --ignore-missing SHA256SUMS)
+      - name: Import package signing keys
         if: steps.packages.outputs.count != '0'
         id: signing
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
         run: |
           set -euo pipefail
           test -n "${APT_SIGNING_KEY}"
-          install -d -m 0700 "${RUNNER_TEMP}/quinjet-gpg"
-          printf '%s' "${APT_SIGNING_KEY}" \
-            | gpg --batch --homedir "${RUNNER_TEMP}/quinjet-gpg" --import
+          test -n "${APK_SIGNING_KEY}"
+          install -d -m 0700 "${RUNNER_TEMP}/quinjet-gpg" "${RUNNER_TEMP}/quinjet-keys"
+          printf '%s\n' "${APT_SIGNING_KEY}" >"${RUNNER_TEMP}/quinjet-keys/gpg.asc"
+          printf '%s\n' "${APK_SIGNING_KEY}" >"${RUNNER_TEMP}/quinjet-keys/apk.rsa"
+          chmod 0600 "${RUNNER_TEMP}/quinjet-keys/gpg.asc" "${RUNNER_TEMP}/quinjet-keys/apk.rsa"
+          gpg --batch --homedir "${RUNNER_TEMP}/quinjet-gpg" --import \
+            "${RUNNER_TEMP}/quinjet-keys/gpg.asc"
           fingerprint=$(gpg --batch --homedir "${RUNNER_TEMP}/quinjet-gpg" \
             --with-colons --list-secret-keys \
             | awk -F: '$1 == "fpr" { print $10; exit }')
@@ -96,6 +111,33 @@ jobs:
           sh scripts/build_apt_repository.sh \
             "${RUNNER_TEMP}/quinjet-debs" _site/apt \
             "${RUNNER_TEMP}/quinjet-gpg" "${FINGERPRINT}"
+      - name: Build rpm and apk repositories
+        if: steps.packages.outputs.count != '0'
+        env:
+          FINGERPRINT: ${{ steps.signing.outputs.fingerprint }}
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
+            https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz \
+            --output "${RUNNER_TEMP}/nfpm.tar.gz"
+          printf '%s  %s\n' 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7 \
+            "${RUNNER_TEMP}/nfpm.tar.gz" | sha256sum --check
+          tar -xzf "${RUNNER_TEMP}/nfpm.tar.gz" -C "${RUNNER_TEMP}" nfpm
+          sudo apt-get install --yes createrepo-c
+          PATH="${RUNNER_TEMP}:${PATH}" sh scripts/build_linux_repositories.sh \
+            "${RUNNER_TEMP}/quinjet-linux" _site \
+            "${RUNNER_TEMP}/quinjet-gpg" "${FINGERPRINT}" \
+            "${RUNNER_TEMP}/quinjet-keys/gpg.asc" "${RUNNER_TEMP}/quinjet-keys/apk.rsa"
+          rm -rf "${RUNNER_TEMP}/quinjet-keys"
+      - name: Install from every repository
+        if: steps.packages.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --directory _site >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "${server}"' EXIT
+          sleep 1
+          sh scripts/test_linux_repositories.sh http://127.0.0.1:8765
       - name: Verify apt repository
         if: steps.packages.outputs.count != '0'
         run: |

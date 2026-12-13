@@ -170,9 +170,13 @@ jobs:
       - run: >-
           shellcheck --severity=style --enable=all install.sh tests/install.sh
           scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh
+          scripts/build_linux_repositories.sh scripts/test_linux_repositories.sh
+          scripts/publish_npm.sh scripts/stage_snap.sh scripts/test_snap.sh
       - run: >-
           shfmt --diff --indent 4 --case-indent install.sh tests/install.sh
           scripts/submit_winget.sh scripts/build_ppa_sources.sh scripts/test_ppa_package.sh
+          scripts/build_linux_repositories.sh scripts/test_linux_repositories.sh
+          scripts/publish_npm.sh scripts/stage_snap.sh scripts/test_snap.sh
 
   powershell:
     name: PowerShell

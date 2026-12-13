@@ -19,7 +19,8 @@ for command_name in apt-ftparchive dpkg-scanpackages gpg gzip; do
     }
 done
 
-find "${packages_dir}" -maxdepth 1 -type f -name 'quinjet_*_*.deb' | grep -q . || {
+packages=$(find "${packages_dir}" -maxdepth 1 -type f -name 'quinjet_*_*.deb')
+[ -n "${packages}" ] || {
     echo "build_apt_repository: no Quinjet packages found" >&2
     exit 1
 }

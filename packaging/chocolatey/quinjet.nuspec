@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>quinjet</id>
+    <version>@VERSION@</version>
+    <title>Quinjet</title>
+    <authors>Pulkit</authors>
+    <owners>pulkitxm</owners>
+    <projectUrl>https://quinjet.pulkit.page</projectUrl>
+    <iconUrl>https://quinjet.pulkit.page/quinjet-mark.svg</iconUrl>
+    <licenseUrl>https://github.com/pulkitxm/quinjet/blob/v@VERSION@/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/pulkitxm/quinjet</projectSourceUrl>
+    <docsUrl>https://github.com/pulkitxm/quinjet#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/pulkitxm/quinjet/issues</bugTrackerUrl>
+    <packageSourceUrl>https://github.com/pulkitxm/quinjet/tree/main/packaging/chocolatey</packageSourceUrl>
+    <releaseNotes>https://github.com/pulkitxm/quinjet/releases/tag/v@VERSION@</releaseNotes>
+    <tags>quinjet git tui terminal source-control diff cli</tags>
+    <summary>A fast, live, keyboard-first Git source-control interface for the terminal</summary>
+    <description>Quinjet is a live, keyboard-first Git source-control interface for the terminal. It combines repository status, syntax-highlighted diffs, commit history, branches, stashes, and pull requests in one executable, and drives your own Git installation so your configuration, credentials, SSH keys, hooks, and editor work exactly as they are. The package installs the quinjet command and its q shortcut.</description>
+    <dependencies>
+      <dependency id="git" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

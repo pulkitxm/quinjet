@@ -15,7 +15,9 @@ sudo apt-get install --yes --no-install-recommends devscripts equivs
     --tool 'apt-get --yes --no-install-recommends' debian/control)
 (cd "${work}/source" && dpkg-buildpackage --build=binary -us -uc)
 
-package=$(find "${work}" -maxdepth 1 -name 'quinjet_*.deb' -print | head -n 1)
+packages=$(find "${work}" -maxdepth 1 -name 'quinjet_*.deb' -print)
+package=${packages%%"
+"*}
 dpkg-deb --info "${package}"
 sudo apt-get install --yes "${package}"
 quinjet --version
@@ -28,7 +30,8 @@ test -s /usr/share/man/man1/quinjet.1.gz
 repository=$(mktemp -d)
 git -C "${repository}" init --quiet
 printf 'hello\n' >"${repository}/README.md"
-quinjet -C "${repository}" status | grep -F README.md
+status=$(quinjet -C "${repository}" status)
+printf '%s\n' "${status}" | grep -F README.md
 
 status=0
 output=$(quinjet update 2>&1) || status=$?
