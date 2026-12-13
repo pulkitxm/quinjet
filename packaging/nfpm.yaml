@@ -1,0 +1,49 @@
+name: quinjet
+arch: ${QUINJET_ARCH}
+platform: linux
+version: ${QUINJET_VERSION}
+release: 1
+section: vcs
+priority: optional
+maintainer: Pulkit <pulkitxm@users.noreply.github.com>
+description: A fast, live, keyboard-first Git source-control interface for the terminal
+vendor: Pulkit
+homepage: https://quinjet.pulkit.page
+license: MIT
+depends:
+  - git
+contents:
+  - src: ./quinjet
+    dst: /usr/bin/quinjet
+    file_info:
+      mode: 0755
+  - src: /usr/bin/quinjet
+    dst: /usr/bin/q
+    type: symlink
+  - src: ./quinjet.bash
+    dst: /usr/share/bash-completion/completions/quinjet
+    file_info:
+      mode: 0644
+  - src: ./quinjet.fish
+    dst: /usr/share/fish/vendor_completions.d/quinjet.fish
+    file_info:
+      mode: 0644
+  - src: ./quinjet.zsh
+    dst: /usr/share/zsh/site-functions/_quinjet
+    file_info:
+      mode: 0644
+  - src: ./quinjet.1
+    dst: /usr/share/man/man1/quinjet.1
+    file_info:
+      mode: 0644
+  - src: ./LICENSE
+    dst: /usr/share/licenses/quinjet/LICENSE
+    file_info:
+      mode: 0644
+rpm:
+  signature:
+    key_file: ${QUINJET_GPG_KEY_FILE}
+apk:
+  signature:
+    key_file: ${QUINJET_APK_KEY_FILE}
+    key_name: quinjet.rsa.pub
