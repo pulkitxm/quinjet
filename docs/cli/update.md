@@ -37,7 +37,7 @@ request:
 | Winget | `Microsoft\WinGet\Packages\Pulkitxm.Quinjet_*` | `winget upgrade Pulkitxm.Quinjet` |
 | Chocolatey | `chocolatey\lib\quinjet\` | `choco upgrade quinjet` |
 | Scoop | `scoop\apps\quinjet\` | `scoop update quinjet` |
-| npm | `node_modules/quinjet-cli-*/` | `npm install --global quinjet-cli@latest` |
+| npm | `node_modules/@pulkitxm/quinjet-*/` | `npm install --global @pulkitxm/quinjet@latest` |
 | pipx | `pipx/venvs/quinjet/` | `pipx upgrade quinjet` |
 | uv | `uv/.../tools/quinjet/` | `uv tool upgrade quinjet` |
 | uvx | a `uv` `archive-v*` cache directory | `uvx quinjet@latest` |

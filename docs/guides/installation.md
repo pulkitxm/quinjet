@@ -183,14 +183,15 @@ powershell -c "irm https://quinjet.pulkit.page/install.ps1 | iex"
 ### npm
 
 ```bash
-npm install --global quinjet-cli
+npm install --global @pulkitxm/quinjet
 ```
 
-The package is `quinjet-cli` because `quinjet` on npm belongs to an unrelated
+The package is scoped because `quinjet` on npm belongs to an unrelated
 project; the commands it installs are still `quinjet` and `q`. Each platform's
 binary comes from its own optional dependency, such as
-`quinjet-cli-linux-x64`, and no build step runs. `bun add -g quinjet-cli`,
-`pnpm add -g quinjet-cli`, and `npx quinjet-cli` work too.
+`@pulkitxm/quinjet-linux-x64`, and no build step runs.
+`bun add -g @pulkitxm/quinjet`, `pnpm add -g @pulkitxm/quinjet`, and
+`npx @pulkitxm/quinjet` work too.
 
 ### PyPI
 

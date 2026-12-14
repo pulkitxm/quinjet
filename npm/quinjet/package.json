@@ -1,5 +1,5 @@
 {
-  "name": "quinjet-cli",
+  "name": "@pulkitxm/quinjet",
   "version": "0.0.0",
   "description": "Quinjet, a fast, live, keyboard-first Git source-control interface for the terminal",
   "keywords": [
@@ -34,10 +34,10 @@
     "node": ">=18"
   },
   "optionalDependencies": {
-    "quinjet-cli-darwin-arm64": "0.0.0",
-    "quinjet-cli-darwin-x64": "0.0.0",
-    "quinjet-cli-linux-arm64": "0.0.0",
-    "quinjet-cli-linux-x64": "0.0.0",
-    "quinjet-cli-win32-x64": "0.0.0"
+    "@pulkitxm/quinjet-darwin-arm64": "0.0.0",
+    "@pulkitxm/quinjet-darwin-x64": "0.0.0",
+    "@pulkitxm/quinjet-linux-arm64": "0.0.0",
+    "@pulkitxm/quinjet-linux-x64": "0.0.0",
+    "@pulkitxm/quinjet-win32-x64": "0.0.0"
   }
 }

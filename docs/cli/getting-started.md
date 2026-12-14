@@ -86,7 +86,7 @@ Homebrew owns what it installs, so a Homebrew installation is upgraded with
 `brew upgrade quinjet`. `quinjet update` delegates to that command; see
 [the Homebrew guide](../guides/homebrew.md).
 
-Snap, Chocolatey, Scoop, npm (`quinjet-cli`), PyPI, Nix, mise, dnf, zypper,
+Snap, Chocolatey, Scoop, npm (`@pulkitxm/quinjet`), PyPI, Nix, mise, dnf, zypper,
 apk, the AUR, and a container image are covered in the
 [installation guide](../guides/installation.md).
 

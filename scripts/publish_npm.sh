@@ -30,7 +30,7 @@ publish() {
 }
 
 while read -r name asset os cpu suffix; do
-    directory="${work}/${name}"
+    directory="${work}/${name#@pulkitxm/}"
     install -d "${directory}/bin"
     install -m 0755 "${release_dir}/${asset}" "${directory}/bin/quinjet${suffix}"
     jq -n --arg name "${name}" --arg version "${version}" --arg os "${os}" --arg cpu "${cpu}" '{
@@ -47,16 +47,16 @@ while read -r name asset os cpu suffix; do
     }' >"${directory}/package.json"
     publish "${directory}"
 done <<'TABLE'
-quinjet-cli-darwin-arm64 quinjet-macos-aarch64 darwin arm64
-quinjet-cli-darwin-x64 quinjet-macos-x86_64 darwin x64
-quinjet-cli-linux-arm64 quinjet-linux-aarch64 linux arm64
-quinjet-cli-linux-x64 quinjet-linux-x86_64 linux x64
-quinjet-cli-win32-x64 quinjet-windows-x86_64.exe win32 x64 .exe
+@pulkitxm/quinjet-darwin-arm64 quinjet-macos-aarch64 darwin arm64
+@pulkitxm/quinjet-darwin-x64 quinjet-macos-x86_64 darwin x64
+@pulkitxm/quinjet-linux-arm64 quinjet-linux-aarch64 linux arm64
+@pulkitxm/quinjet-linux-x64 quinjet-linux-x86_64 linux x64
+@pulkitxm/quinjet-win32-x64 quinjet-windows-x86_64.exe win32 x64 .exe
 TABLE
 
-main="${work}/quinjet-cli"
-cp -R "${root}/npm/quinjet-cli" "${main}"
+main="${work}/quinjet"
+cp -R "${root}/npm/quinjet" "${main}"
 cp "${root}/README.md" "${main}/README.md"
 jq --arg version "${version}" '.version = $version | .optionalDependencies |= map_values($version)' \
-    "${root}/npm/quinjet-cli/package.json" >"${main}/package.json"
+    "${root}/npm/quinjet/package.json" >"${main}/package.json"
 publish "${main}"

@@ -35,7 +35,7 @@ Quinjet discovers the containing Git repository from any nested directory, watch
 | Windows | `choco install quinjet` |
 | Windows | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install quinjet` |
 | Windows | `powershell -c "irm https://quinjet.pulkit.page/install.ps1 \| iex"` |
-| Node | `npm i -g quinjet-cli` (or `bun`, `pnpm`, `yarn`) |
+| Node | `npm i -g @pulkitxm/quinjet` (or `bun`, `pnpm`, `yarn`) |
 | Python | `uvx quinjet`, `uv tool install quinjet`, or `pipx install quinjet` |
 | Rust | `cargo binstall quinjet` or `cargo install quinjet --locked` |
 | Nix | `nix profile install github:pulkitxm/quinjet` |
