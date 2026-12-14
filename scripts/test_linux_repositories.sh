@@ -26,7 +26,8 @@ repo_file="curl -fsSL ${base}/rpm/quinjet.repo | sed 's#${published}#${base}#g'"
 for family in ${families}; do
     case "${family}" in
         apt)
-            setup="apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+            setup="rm -f /etc/dpkg/dpkg.cfg.d/*
+apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
 install -d -m 0755 /etc/apt/keyrings
 curl -fsSL ${base}/apt/quinjet.asc -o /etc/apt/keyrings/quinjet.asc
 echo \"deb [signed-by=/etc/apt/keyrings/quinjet.asc] ${base}/apt stable main\" >/etc/apt/sources.list.d/quinjet.list
