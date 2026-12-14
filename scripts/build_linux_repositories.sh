@@ -37,6 +37,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "${stage}"' EXIT
 
 install -d "${output_dir}/rpm" "${output_dir}/apk"
+output_dir=$(cd "${output_dir}" && pwd)
 for pair in x86_64:amd64 aarch64:arm64; do
     architecture=${pair%%:*}
     package_dir="${stage}/${architecture}"
@@ -72,7 +73,7 @@ install -m 0644 "${root}/packaging/apk/quinjet.rsa.pub" "${output_dir}/apk/quinj
 signing="${stage}/apk-signing"
 install -d "${signing}"
 install -m 0600 "${apk_key_file}" "${signing}/quinjet.rsa"
-apk_dir=$(cd "${output_dir}/apk" && pwd)
+apk_dir="${output_dir}/apk"
 owner_id=$(id -u)
 group_id=$(id -g)
 docker run --rm -v "${apk_dir}:/repository" -v "${signing}:/signing:ro" alpine:3.22 sh -euc '
