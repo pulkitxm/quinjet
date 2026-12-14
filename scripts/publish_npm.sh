@@ -23,7 +23,7 @@ publish() {
     local arguments=(publish --access public)
     if [[ "${mode}" == --dry-run ]]; then
         arguments+=(--dry-run)
-    else
+    elif [[ -n "${GITHUB_ACTIONS:-}" ]]; then
         arguments+=(--provenance)
     fi
     npm "${arguments[@]}" "$1"

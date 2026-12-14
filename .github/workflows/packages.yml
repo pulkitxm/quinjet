@@ -346,15 +346,8 @@ jobs:
       - name: Publish the packages
         if: env.PUBLISH == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            echo "::notice::NPM_TOKEN is not set, so the npm packages were checked but not published"
-            exit 0
-          fi
-          bash scripts/publish_npm.sh "${VERSION}" release
+        run: bash scripts/publish_npm.sh "${VERSION}" release
 
   wheels:
     name: PyPI wheels
