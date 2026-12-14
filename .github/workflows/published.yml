@@ -38,7 +38,7 @@ jobs:
       - name: npm
         run: |
           set -euo pipefail
-          npm install --global --prefix "${RUNNER_TEMP}/npm" quinjet-cli
+          npm install --global --prefix "${RUNNER_TEMP}/npm" @pulkitxm/quinjet
           "${RUNNER_TEMP}/npm/bin/quinjet" --version
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:

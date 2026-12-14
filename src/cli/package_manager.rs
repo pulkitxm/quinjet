@@ -88,7 +88,7 @@ const NIX: Manager = Manager {
 const NPM: Manager = Manager {
     kind: ManagerKind::Npm,
     name: "npm",
-    upgrade: "npm install --global quinjet-cli@latest",
+    upgrade: "npm install --global @pulkitxm/quinjet@latest",
     owns_integrations: false,
 };
 const PIP: Manager = Manager {
@@ -195,7 +195,7 @@ fn path_manager(path: &Path) -> Option<Manager> {
         (found(&["chocolatey", "lib"], quinjet), CHOCOLATEY),
         (found(&["scoop", "apps"], quinjet), SCOOP),
         (
-            found(&["node_modules"], |name| name.starts_with("quinjet-cli-")),
+            found(&["node_modules", "@pulkitxm"], |name| name.starts_with("quinjet-")),
             NPM,
         ),
         (
@@ -355,10 +355,10 @@ mod tests {
     #[test]
     fn npm_platform_packages_are_managed() {
         for path in [
-            "/usr/local/lib/node_modules/quinjet-cli/node_modules/quinjet-cli-linux-x64/bin/quinjet",
-            "/home/pat/.local/share/pnpm/global/5/node_modules/.pnpm/quinjet-cli-linux-arm64@0.0.98/node_modules/quinjet-cli-linux-arm64/bin/quinjet",
-            "/Users/pat/.bun/install/global/node_modules/quinjet-cli-darwin-arm64/bin/quinjet",
-            r"C:\Users\pat\AppData\Roaming\npm\node_modules\quinjet-cli\node_modules\quinjet-cli-win32-x64\bin\quinjet.exe",
+            "/usr/local/lib/node_modules/@pulkitxm/quinjet/node_modules/@pulkitxm/quinjet-linux-x64/bin/quinjet",
+            "/home/pat/.local/share/pnpm/global/5/node_modules/.pnpm/@pulkitxm+quinjet-linux-arm64@0.0.98/node_modules/@pulkitxm/quinjet-linux-arm64/bin/quinjet",
+            "/Users/pat/.bun/install/global/node_modules/@pulkitxm/quinjet-darwin-arm64/bin/quinjet",
+            r"C:\Users\pat\AppData\Roaming\npm\node_modules\@pulkitxm\quinjet\node_modules\@pulkitxm\quinjet-win32-x64\bin\quinjet.exe",
         ] {
             assert_eq!(path_manager(Path::new(path)), Some(NPM), "{path}");
         }
