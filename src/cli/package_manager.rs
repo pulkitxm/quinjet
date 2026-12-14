@@ -195,7 +195,9 @@ fn path_manager(path: &Path) -> Option<Manager> {
         (found(&["chocolatey", "lib"], quinjet), CHOCOLATEY),
         (found(&["scoop", "apps"], quinjet), SCOOP),
         (
-            found(&["node_modules", "@pulkitxm"], |name| name.starts_with("quinjet-")),
+            found(&["node_modules", "@pulkitxm"], |name| {
+                name.starts_with("quinjet-")
+            }),
             NPM,
         ),
         (
