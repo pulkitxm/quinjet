@@ -59,8 +59,8 @@ fn query_record(
     let query = Parser::query(
         picker.is_tmux,
         QueryStdioOptions {
-            timeout: QUERY_BUDGET,
-            text_sizing_protocol: false,
+            timeout_ms: i32::try_from(QUERY_BUDGET.as_millis()).unwrap_or(i32::MAX),
+            ..QueryStdioOptions::default()
         },
     );
     writer.write_all(query.as_bytes())?;

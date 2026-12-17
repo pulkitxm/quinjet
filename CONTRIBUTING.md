@@ -11,7 +11,7 @@ Thank you for helping improve Quinjet. Bug reports, design feedback, documentati
 
 ## Development Setup
 
-Quinjet requires Rust 1.88 or newer and Git.
+Quinjet requires Rust 1.90 or newer and Git.
 
 ```bash
 git clone https://github.com/pulkitxm/quinjet.git

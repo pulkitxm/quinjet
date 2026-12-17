@@ -232,23 +232,15 @@ fn scrolling_keeps_native_pair_dimensions_and_clears_stale_placements() {
                     !symbol.contains('▀'),
                     "pass {pass}, x {x}, symbol {symbol:?}"
                 );
-                assert!(
-                    symbol.contains("\x1b[s"),
-                    "pass {pass}, x {x}, symbol {symbol:?}"
-                );
             }
             if pass % 4 == 2 {
                 let clipped = buffer.cell((0, 0)).expect("clipped image row").symbol();
-                let (_, clipped_row) = clipped.split_once("\x1b[s").expect("Kitty row");
-                let (clipped_row, _) = clipped_row.split_once("\x1b[u").expect("row end");
-                assert_eq!(Some(clipped_row), third_row.as_deref());
+                assert_eq!(Some(clipped), third_row.as_deref());
                 assert!(!clipped.contains("\x1b_G"));
                 assert_eq!(buffer.cell((0, 5)).expect("last image row").symbol(), " ");
             }
             if pass % 4 == 1 {
                 let visible = buffer.cell((0, 3)).expect("third image row").symbol();
-                let (_, visible) = visible.split_once("\x1b[s").expect("Kitty row");
-                let (visible, _) = visible.split_once("\x1b[u").expect("row end");
                 third_row = Some(visible.to_owned());
             }
         }

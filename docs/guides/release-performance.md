@@ -75,7 +75,7 @@ Linux x86_64 distribution builds pack relative relocations with GNU ld's
 `-z pack-relative-relocs`. Rust `1.93` or newer supplies the musl static-PIE support needed
 to start those executables. The release build checks this requirement before linking.
 The flag is scoped to that distribution build, so ordinary source installations retain
-the Rust `1.88` minimum and other targets keep their native linker behavior.
+the Rust `1.90` minimum and other targets keep their native linker behavior.
 
 Runtime dependency features match the product's actual use:
 

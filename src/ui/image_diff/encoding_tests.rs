@@ -1,3 +1,4 @@
+use image::Rgba;
 use ratatui::buffer::Buffer;
 use ratatui::widgets::Widget;
 use ratatui_image::picker::{Picker, ProtocolType};
@@ -20,7 +21,7 @@ fn native_encoding_matches_the_original_fit_and_padding() {
         return;
     }
     for font_size in [(10, 20), (9, 18)] {
-        let mut original = Picker::from_fontsize(font_size);
+        let mut original = Picker::from_fontsize(FontSize::from(font_size));
         for (width, height, size) in [
             (2, 2, Rect::new(0, 0, 5, 2)),
             (9, 18, Rect::new(0, 0, 5, 2)),
@@ -44,21 +45,21 @@ fn native_encoding_matches_the_original_fit_and_padding() {
                 let expected = original
                     .new_protocol(
                         DynamicImage::ImageRgba8(image.clone()),
-                        size,
+                        size.as_size(),
                         Resize::Fit(None),
                     )
                     .unwrap();
                 let actual = encode_native(
                     DynamicImage::ImageRgba8(image.clone()),
                     protocol,
-                    size,
+                    size.as_size(),
                     ImagePicker {
                         font_size,
                         is_tmux: false,
                     },
                 )
                 .unwrap();
-                assert_eq!(actual.area(), expected.area());
+                assert_eq!(actual.size(), expected.size());
                 let mut expected_buffer = Buffer::empty(size);
                 let mut actual_buffer = Buffer::empty(size);
                 Image::new(&expected).render(size, &mut expected_buffer);
@@ -85,7 +86,7 @@ fn all_native_protocols_retain_tmux_passthrough_encoding() {
         let encoded = encode_native(
             image,
             protocol,
-            size,
+            size.as_size(),
             ImagePicker {
                 font_size: (10, 20),
                 is_tmux: true,

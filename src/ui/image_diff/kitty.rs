@@ -1,47 +1,43 @@
-use std::fmt::Write;
-use std::num::NonZeroU16;
-
-use ratatui::buffer::{Buffer, CellDiffOption};
+use ratatui::buffer::{Buffer, Cell};
 use ratatui::widgets::Widget;
 use ratatui_image::Image;
 use ratatui_image::protocol::Protocol;
 
 use super::{Frame, Rect};
 
+const PLACEHOLDER: char = '\u{10EEEE}';
+
 pub(super) struct KittyPlacement {
-    prefix: String,
-    rows: Vec<String>,
-    width: u16,
-    transmitted: bool,
+    transmit: String,
+    rows: Vec<Vec<Cell>>,
 }
 
 impl KittyPlacement {
     pub(super) fn new(encoded: &Protocol) -> Option<Self> {
-        let area = encoded.area();
-        if area.width == 0 || area.height == 0 {
+        let size = encoded.size();
+        if size.width == 0 || size.height == 0 {
             return None;
         }
-        let mut buffer = Buffer::empty(Rect::new(0, 0, area.width, area.height));
-        Image::new(encoded).render(buffer.area, &mut buffer);
-        let mut prefix = String::new();
-        let mut rows = Vec::with_capacity(usize::from(area.height));
-        for row in 0..area.height {
-            let symbol = buffer.cell((0, row))?.symbol();
-            let (before_restore, _) = symbol.split_once("\x1b[u")?;
-            let (before_save, body) = before_restore.split_once("\x1b[s")?;
-            if row == 0 {
-                prefix.push_str(before_save);
+        let area = Rect::new(0, 0, size.width, size.height);
+        let mut buffer = Buffer::empty(area);
+        Image::new(encoded).render(area, &mut buffer);
+        let mut transmit = String::new();
+        let mut rows = Vec::with_capacity(usize::from(size.height));
+        for y in 0..size.height {
+            let mut row = Vec::with_capacity(usize::from(size.width));
+            for x in 0..size.width {
+                let mut cell = buffer.cell((x, y))?.clone();
+                let (before, after) = cell.symbol().split_once(PLACEHOLDER)?;
+                if !before.is_empty() {
+                    transmit.push_str(before);
+                    let placeholder = format!("{PLACEHOLDER}{after}");
+                    let _cell = cell.set_symbol(&placeholder);
+                }
+                row.push(cell);
             }
-            let mut prepared = String::from("\x1b[s");
-            prepared.push_str(body);
-            rows.push(prepared);
+            rows.push(row);
         }
-        Some(Self {
-            prefix,
-            rows,
-            width: area.width,
-            transmitted: false,
-        })
+        Some(Self { transmit, rows })
     }
 
     pub(super) fn render(
@@ -51,46 +47,21 @@ impl KittyPlacement {
         row_offset: u16,
         available_height: u16,
     ) -> bool {
-        let offset = usize::from(row_offset);
         let visible = self
             .rows
-            .len()
-            .saturating_sub(offset)
-            .min(usize::from(available_height));
-        if visible == 0 {
-            return true;
-        }
-        let Some(height) = u16::try_from(visible).ok() else {
-            return false;
-        };
-        for row in 0..height {
-            let Some(body) = self.rows.get(offset + usize::from(row)) else {
-                return false;
-            };
-            let mut symbol = String::new();
-            if !self.transmitted && row == 0 {
-                symbol.push_str(&self.prefix);
-                self.transmitted = true;
-            }
-            symbol.push_str(body);
-            let _result = write!(
-                symbol,
-                "\x1b[u\x1b[{}C\x1b[{}B",
-                self.width.saturating_sub(1),
-                height.saturating_sub(1)
-            );
-            let y = area.y.saturating_add(row);
-            let Some(cell) = frame.buffer_mut().cell_mut((area.x, y)) else {
-                return false;
-            };
-            let _cell = cell.set_symbol(&symbol);
-            cell.diff_option = CellDiffOption::ForcedWidth(NonZeroU16::MIN);
-            for column in 1..self.width {
-                if let Some(cell) = frame
-                    .buffer_mut()
-                    .cell_mut((area.x.saturating_add(column), y))
-                {
-                    cell.diff_option = CellDiffOption::Skip;
+            .iter()
+            .skip(usize::from(row_offset))
+            .take(usize::from(available_height));
+        for (y, row) in (area.y..).zip(visible) {
+            for (x, source) in (area.x..).zip(row) {
+                let Some(cell) = frame.buffer_mut().cell_mut((x, y)) else {
+                    return false;
+                };
+                *cell = source.clone();
+                if !self.transmit.is_empty() {
+                    let mut symbol = std::mem::take(&mut self.transmit);
+                    symbol.push_str(source.symbol());
+                    let _cell = cell.set_symbol(&symbol);
                 }
             }
         }
