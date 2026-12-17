@@ -1,17 +1,18 @@
 use std::num::NonZeroU16;
 use std::sync::{Arc, OnceLock};
 
-use image::{DynamicImage, Rgba, RgbaImage, imageops};
+use image::{DynamicImage, RgbaImage};
 use ratatui::buffer::CellDiffOption;
+use ratatui::layout::Size;
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
+use ratatui_image::protocol::Protocol;
 use ratatui_image::protocol::halfblocks::Halfblocks;
 use ratatui_image::protocol::iterm2::Iterm2;
 use ratatui_image::protocol::kitty::Kitty;
 use ratatui_image::protocol::sixel::Sixel;
-use ratatui_image::protocol::{ImageSource, Protocol};
-use ratatui_image::{Image, Resize};
+use ratatui_image::{FontSize, Image, Resize};
 use unicode_width::UnicodeWidthStr;
 
 use super::{App, DiffLine, Frame, Rect, Theme};
@@ -180,7 +181,7 @@ fn prepare_native(key: &ImageKey) -> Option<NativeDisplay> {
     let encoded = encode_native(
         image,
         key.protocol,
-        Rect::new(0, 0, key.width, key.height),
+        Size::new(key.width, key.height),
         picker,
     )?;
     if key.protocol == ImageProtocol::Kitty {
@@ -193,37 +194,32 @@ fn prepare_native(key: &ImageKey) -> Option<NativeDisplay> {
 fn encode_native(
     image: DynamicImage,
     protocol: ImageProtocol,
-    size: Rect,
+    available: Size,
     picker: ImagePicker,
 ) -> Option<Protocol> {
-    let source = ImageSource::new(image, picker.font_size, Rgba([0, 0, 0, 0]));
-    let (image, area) = match Resize::Fit(None).needs_resize(
-        &source,
-        picker.font_size,
-        source.desired,
-        size,
-        false,
-    ) {
-        Some(area) => {
-            let width = u32::from(area.width) * u32::from(picker.font_size.0);
-            let height = u32::from(area.height) * u32::from(picker.font_size.1);
-            let resized = source
-                .image
-                .resize(width, height, imageops::FilterType::Nearest);
-            let mut padded = DynamicImage::new_rgba8(width, height);
-            imageops::overlay(&mut padded, &resized, 0, 0);
-            (padded, area)
-        }
-        None => (source.image, source.desired),
+    let font_size = FontSize::from(picker.font_size);
+    let natural = Resize::natural_size(&image, font_size);
+    let fits_cells = natural.width <= available.width
+        && natural.height <= available.height
+        && (image.width() == u32::from(natural.width) * u32::from(font_size.width)
+            || image.height() == u32::from(natural.height) * u32::from(font_size.height));
+    let (image, area) = if fits_cells {
+        (image, natural)
+    } else {
+        let fit = Resize::Fit(None);
+        let area = fit.size_for(&image, font_size, available);
+        (fit.resize(&image, font_size, area, None), area)
     };
     match protocol {
         ImageProtocol::Halfblocks => Halfblocks::new(image, area).ok().map(Protocol::Halfblocks),
         ImageProtocol::Sixel => Sixel::new(image, area, picker.is_tmux)
             .ok()
             .map(Protocol::Sixel),
-        ImageProtocol::Kitty => Kitty::new(image, area, rand::random(), picker.is_tmux)
-            .ok()
-            .map(Protocol::Kitty),
+        ImageProtocol::Kitty => {
+            Kitty::new(image, area, rand::random(), picker.is_tmux, false, false)
+                .ok()
+                .map(Protocol::Kitty)
+        }
         ImageProtocol::Iterm2 => Iterm2::new(image, area, picker.is_tmux)
             .ok()
             .map(Protocol::ITerm2),
