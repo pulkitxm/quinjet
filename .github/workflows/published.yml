@@ -48,10 +48,14 @@ jobs:
           set -euo pipefail
           uvx quinjet --version
           pipx install quinjet
-          "${HOME}/.local/bin/quinjet" --version
+          "$(pipx environment --value PIPX_BIN_DIR)/quinjet" --version
       - name: Snap
         run: |
           set -euo pipefail
+          if ! snap info quinjet 2>/dev/null | grep -q '^  latest/stable:.*[0-9]'; then
+            echo "::notice::quinjet has no stable snap yet"
+            exit 0
+          fi
           sudo snap install quinjet --classic
           /snap/bin/quinjet --version
       - name: cargo-binstall
