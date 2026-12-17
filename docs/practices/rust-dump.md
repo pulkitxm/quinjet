@@ -13863,7 +13863,7 @@ sixty named restriction lints on top: `unwrap_used`, `expect_used`, `panic`,
 `unimplemented`, `unreachable`, and more. None of the eighteen reference repositories runs a
 wall this tall; [Lints and Static Analysis](./patterns/lints-and-static-analysis.md) records nushell and zed as the strictest, and both deny far fewer
 restriction lints than quinjet does. The escape hatches are configured correctly too:
-clippy.toml carries `msrv = "1.88"`, `allow-unwrap-in-tests`, `allow-expect-in-tests`,
+clippy.toml carries `msrv = "1.90"`, `allow-unwrap-in-tests`, `allow-expect-in-tests`,
 `allow-panic-in-tests`, `allow-indexing-slicing-in-tests`, tuned thresholds, and
 `disallowed-methods` entries for `std::env::set_var` and `std::env::remove_var` with reason
 strings, the pattern chapters 03, 04, and 15 recommend from extras/deno/cli/clippy.toml and
@@ -13873,11 +13873,11 @@ the bevy discipline from extras/bevy/Cargo.toml already fully adopted.
 
 #### MSRV is pinned three times, exactly as gitui recommends
 
-`rust-version = "1.88"` in Cargo.toml, `msrv = "1.88"` in clippy.toml, and a CI job in
-.github/workflows/ci.yml that installs 1.88 and asserts
-`cargo metadata ... | jq -r '.packages[0].rust_version'` equals 1.88 before running
+`rust-version = "1.90"` in Cargo.toml, `msrv = "1.90"` in clippy.toml, and a CI job in
+.github/workflows/ci.yml that installs 1.90 and asserts
+`cargo metadata ... | jq -r '.packages[0].rust_version'` equals 1.90 before running
 `cargo check`. That is the triple pin from extras/gitui/.github/workflows/ci.yml, plus
-.github/workflows/deep.yml runs `cargo msrv verify` weekly to prove 1.88 is the true minimum,
+.github/workflows/deep.yml runs `cargo msrv verify` weekly to prove 1.90 is the true minimum,
 which goes beyond every reference repository.
 
 #### CI topology matches the best of the corpus

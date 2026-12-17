@@ -134,7 +134,7 @@ cargo install quinjet
 cargo install --git https://github.com/pulkitxm/quinjet --locked
 ```
 
-Quinjet is edition 2024 and declares `rust-version = "1.88"`, so an older
+Quinjet is edition 2024 and declares `rust-version = "1.90"`, so an older
 toolchain will refuse the build rather than fail halfway through it.
 
 `cargo binstall quinjet` uses package metadata that maps every currently
