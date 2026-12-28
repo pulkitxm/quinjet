@@ -78,7 +78,7 @@ jobs:
     name: Nix
     runs-on: ubuntu-26.04
     steps:
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
       - name: nix profile install
         run: |
           set -euo pipefail
